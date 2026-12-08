@@ -896,11 +896,75 @@
       border-radius: 8px; padding: 7px 13px; font-size: 13.5px; font-weight: 500; cursor: pointer;
     }
     .btn-subtle-u:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
+    .mobile-menu-toggle {
+      display: none; background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 6px 11px; font-size: 13px; font-weight: 600;
+      color: var(--text-main); cursor: pointer;
+    }
+    .mobile-nav-drawer {
+      display: none; position: fixed; top: var(--header-h); left: 0; right: 0;
+      background: var(--bg-card); border-bottom: 1px solid var(--border);
+      padding: 12px 16px 16px; z-index: 95; box-shadow: 0 8px 24px rgba(31,40,37,.10);
+    }
+    .mobile-nav-drawer.open { display: block; }
+    .mobile-nav-list { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1120px; margin: 0 auto; }
+    @media (max-width: 960px) {
+      .primary-nav { display: none !important; }
+      .mobile-menu-toggle { display: inline-flex; align-items: center; }
+    }
+    .step-subbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-bottom: 18px; padding: 10px 14px;
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .step-subbar-label { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-right: 4px; }
+    .step-subbtn {
+      font-size: 13px; font-weight: 600; padding: 6px 13px; border-radius: 999px;
+      background: var(--bg-card); color: var(--text-sub); border: 1px solid var(--border-strong);
+      cursor: pointer; transition: all .15s ease;
+    }
+    .step-subbtn:hover { border-color: var(--blue); color: var(--blue); }
+    .step-subbtn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .map-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
+    @media (max-width: 820px) { .map-grid { grid-template-columns: 1fr; } }
+    .map-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: border-color .15s ease;
+    }
+    .map-card:hover { border-color: var(--blue); }
+    .map-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .map-step-badge {
+      display: inline-flex; align-items: center; font-size: 12px; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border);
+    }
+    .map-step-badge.warm { background: var(--orange-soft); color: var(--orange); border-color: var(--orange-border); }
+    .map-step-q { font-size: 12px; color: var(--text-muted); }
+    .map-card h3 { margin: 0 0 6px; font-size: 17px; color: var(--text-main); }
+    .map-card p { margin: 0; font-size: 13.5px; color: var(--text-sub); line-height: 1.65; }
+    .map-card-actions {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .map-btn-main {
+      flex: 1; min-width: 140px; padding: 8px 13px; border-radius: 8px; border: 1px solid var(--blue);
+      background: var(--blue); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .map-btn-main:hover { background: var(--blue-deep); }
+    .map-btn-main.warm { background: var(--orange); border-color: var(--orange); }
+    .map-btn-main.warm:hover { filter: brightness(0.92); }
+    .map-btn-sub {
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-card); color: var(--text-main); font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .map-btn-sub:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand" onclick="navigate('#/')">
+    <div class="brand" onclick="closeMobileNav(); navigate('#/')">
       <div class="brand-text">
         <span class="brand-title">中風認知復健知識庫</span>
         <span class="brand-sub">理解腦傷後的認知變化與日常影響</span>
@@ -909,8 +973,10 @@
 
     <nav class="primary-nav" aria-label="主要導航">
       <button class="nav-tab" data-nav="home" onclick="navigate('#/')">首頁</button>
-      <button class="nav-tab" data-nav="knowledge" onclick="navigate('#/knowledge')">認知知識</button>
-      <button class="nav-tab" data-nav="practice" onclick="navigate('#/practice')">臨床應用</button>
+      <button class="nav-tab" data-nav="step1" onclick="navigate('#/knowledge')">① 懂認知</button>
+      <button class="nav-tab" data-nav="step2" onclick="navigate('#/life?tab=problems')">② 查原因</button>
+      <button class="nav-tab" data-nav="step3" onclick="navigate('#/stages')">③ 定階段</button>
+      <button class="nav-tab" data-nav="step4" onclick="navigate('#/clinical?tab=rehab')">④ 找做法</button>
     </nav>
 
     <div class="top-actions">
@@ -918,21 +984,18 @@
         <span>重點複習</span>
         <span class="notes-badge" id="bookmark-count">0</span>
       </button>
-      <div class="more-wrap">
-        <button class="icon-btn" id="more-menu-btn" onclick="toggleMoreMenu(event)">更多 ▾</button>
-        <div class="more-menu" id="more-menu" role="menu">
-          <button class="more-item" onclick="closeMoreMenu(); navigate('#/stages')">功能性認知五階段</button>
-          <button class="more-item" onclick="closeMoreMenu(); navigate('#/clinical?tab=brain')">腦區與神經網絡</button>
-          <button class="more-item" onclick="closeMoreMenu(); navigate('#/clinical?tab=assessments')">評估工具索引</button>
-          <button class="more-item" onclick="closeMoreMenu(); navigate('#/clinical?tab=rehab')">復健方法與活動庫</button>
-          <button class="more-item" onclick="closeMoreMenu(); navigate('#/clinical?tab=cases')">真實文獻案例與疾病</button>
-          <div class="more-divider"></div>
-          <button class="more-item" onclick="closeMoreMenu(); navigate('#/clinical?tab=library')">完整知識目錄</button>
-          <button class="more-item" onclick="closeMoreMenu(); jumpToFooterResources()">吱吱復健延伸資源（頁尾）</button>
-        </div>
-      </div>
+      <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" onclick="toggleMobileNav()">選單 ☰</button>
     </div>
   </header>
+  <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+    <div class="mobile-nav-list">
+      <button class="nav-tab" data-nav="home" onclick="closeMobileNav(); navigate('#/')">首頁</button>
+      <button class="nav-tab" data-nav="step1" onclick="closeMobileNav(); navigate('#/knowledge')">① 懂認知（領域／腦區）</button>
+      <button class="nav-tab" data-nav="step2" onclick="closeMobileNav(); navigate('#/life?tab=problems')">② 查原因（問題／評估）</button>
+      <button class="nav-tab" data-nav="step3" onclick="closeMobileNav(); navigate('#/stages')">③ 定階段（五階段／18 活動）</button>
+      <button class="nav-tab" data-nav="step4" onclick="closeMobileNav(); navigate('#/clinical?tab=rehab')">④ 找做法（方法／案例／目錄）</button>
+    </div>
+  </div>
 
   <main class="main-wrap" id="app"></main>
 
@@ -1903,15 +1966,59 @@
       return "";
     }
 
-    function toggleMoreMenu(e) {
-      if (e) e.stopPropagation();
-      document.getElementById("more-menu")?.classList.toggle("open");
+    function toggleMobileNav() {
+      document.getElementById("mobile-nav-drawer")?.classList.toggle("open");
     }
-    function closeMoreMenu() {
-      document.getElementById("more-menu")?.classList.remove("open");
+    function closeMobileNav() {
+      document.getElementById("mobile-nav-drawer")?.classList.remove("open");
+    }
+    function getStepForRoute(path, params) {
+      if (path === "/" || path === "" || path === "/resources") return "home";
+      if (path === "/knowledge" || path === "/domains" || path.startsWith("/domain/") || (path === "/clinical" && params.get("tab") === "brain")) return "step1";
+      if ((path === "/life" && (params.get("tab") || "problems") === "problems") || path === "/practice" || (path === "/clinical" && params.get("tab") === "assessments")) return "step2";
+      if (path === "/stages" || (path === "/life" && params.get("tab") === "activities") || path.startsWith("/activity/")) return "step3";
+      return "step4";
+    }
+    function renderStepSubbarHtml(step, path, params) {
+      const tab = params.get("tab") || "";
+      const groups = {
+        step1: {
+          label: "① 懂認知與腦區",
+          items: [
+            { hash: "#/knowledge", label: "14 大認知領域地圖", active: path === "/knowledge" || path === "/domains" || path.startsWith("/domain/") },
+            { hash: "#/clinical?tab=brain", label: "腦區與神經網絡", active: path === "/clinical" && tab === "brain" }
+          ]
+        },
+        step2: {
+          label: "② 查生活問題與評估",
+          items: [
+            { hash: "#/life?tab=problems", label: "生活問題原因推理", active: path === "/life" && (tab === "problems" || !tab) },
+            { hash: "#/clinical?tab=assessments", label: "評估工具索引", active: path === "/clinical" && tab === "assessments" },
+            { hash: "#/practice", label: "初評觀察重點與導覽", active: path === "/practice" }
+          ]
+        },
+        step3: {
+          label: "③ 定五階段與生活活動",
+          items: [
+            { hash: "#/stages", label: "功能性認知五階段", active: path === "/stages" },
+            { hash: "#/life?tab=activities", label: "18 項生活活動分析", active: (path === "/life" && tab === "activities") || path.startsWith("/activity/") }
+          ]
+        },
+        step4: {
+          label: "④ 找復健做法與看案例",
+          items: [
+            { hash: "#/clinical?tab=rehab", label: "復健方法與活動庫", active: path === "/clinical" && tab === "rehab" },
+            { hash: "#/clinical?tab=cases", label: "5 篇真實文獻案例", active: path === "/clinical" && tab === "cases" },
+            { hash: "#/clinical?tab=library", label: "完整知識總目錄", active: path === "/clinical" && tab === "library" }
+          ]
+        }
+      };
+      const cfg = groups[step];
+      if (!cfg) return "";
+      return `<div class="step-subbar"><span class="step-subbar-label">${cfg.label}：</span>${cfg.items.map(it => `<button type="button" class="step-subbtn ${it.active ? 'active' : ''}" onclick="navigate('${it.hash}')">${it.label}</button>`).join("")}</div>`;
     }
     document.addEventListener("click", e => {
-      if (!e.target.closest(".more-wrap")) closeMoreMenu();
+      if (!e.target.closest("#mobile-nav-drawer") && !e.target.closest("#mobile-menu-btn")) closeMobileNav();
     });
 
 
@@ -1930,57 +2037,100 @@
             <p>中風後除了動作無力，注意力不集中、忽略左側空間、記不住步驟或容易疲勞，都會讓吃飯、服藥、出門與人際互動處處碰壁。如果只練肌力而忽略認知，日常獨立性很難真正回來；這裡整理了 14 大認知領域、18 項生活活動、評估工具與實作方法，幫你釐清為什麼會卡住，並找到能帶進生活的做法。</p>
           </section>
 
-          <section class="home-triple-grid" aria-label="三大主要入口">
-            <div class="entry-portal blue-portal" onclick="navigate('#/knowledge')">
-              <div>
-                <div class="card-kicker">認知知識</div>
-                <h2>理解認知功能</h2>
-                <p>從 14 大認知領域的分工與關聯出發，對照相關腦區、神經網絡與臨床障礙。</p>
-                <div class="entry-tags">
-                  <span class="entry-tag">14 大認知領域</span>
-                  <span class="entry-tag">腦區與網絡</span>
-                  <span class="entry-tag">認知障礙與症候群</span>
-                </div>
-              </div>
-              <div class="entry-cta">進入認知能力地圖 →</div>
+          <div style="margin-top:24px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;">
+              <h2 style="margin:0;font-size:17px;color:var(--text-main);">臨床思考全景地圖（照 ① → ④ 順著看，或直接跳到目前卡住的那一步）</h2>
+              <span style="font-size:12.5px;color:var(--text-muted);">收錄 14 認知領域・18 生活活動・五階段分級・評估工具・復健方法與 5 篇期刊案例</span>
             </div>
 
-            <div class="entry-portal warm-portal" onclick="navigate('#/stages', 'practice')">
-              <div>
-                <div class="card-kicker orange">功能分級</div>
-                <h2>功能性認知五階段</h2>
-                <p>用「認知處理需求」與「任務安全風險」雙面向對照，快速定位目前卡在哪一階、下一階該怎麼過渡。</p>
-                <div class="entry-tags">
-                  <span class="entry-tag">L0–L5 表現分級</span>
-                  <span class="entry-tag">雙面向評估對照</span>
-                  <span class="entry-tag">分級介入原則</span>
+            <div class="map-grid">
+              <div class="map-card" style="border-top:4px solid var(--blue);">
+                <div>
+                  <div class="map-card-head">
+                    <span class="map-step-badge">步驟 ①｜先懂認知與腦區</span>
+                    <span class="map-step-q">大腦受損會影響什麼？</span>
+                  </div>
+                  <h3>14 大認知領域地圖與腦區網絡</h3>
+                  <p>先釐清注意力、記憶、視空間忽略、失用與執行功能各自負責什麼，並對照相關腦區、神經網絡與常見認知障礙。</p>
+                  <div class="entry-tags" style="margin-top:12px;">
+                    <span class="entry-tag">14 大認知領域</span>
+                    <span class="entry-tag">腦區與神經網絡</span>
+                    <span class="entry-tag">認知障礙與症候群</span>
+                  </div>
+                </div>
+                <div class="map-card-actions">
+                  <button type="button" class="map-btn-main" onclick="navigate('#/knowledge')">14 大認知領域地圖 →</button>
+                  <button type="button" class="map-btn-sub" onclick="navigate('#/clinical?tab=brain')">腦區與網絡</button>
                 </div>
               </div>
-              <div class="entry-cta" style="color:var(--orange);">進入五階段導航 →</div>
-            </div>
 
-            <div class="entry-portal green-portal" onclick="navigate('#/practice')">
-              <div>
-                <div class="card-kicker green">臨床應用</div>
-                <h2>找出復健方向</h2>
-                <p>從生活問題原因推理、18 項日常活動分析、評估工具、復健方法與文獻案例切入。</p>
-                <div class="entry-tags">
-                  <span class="entry-tag">生活問題推理</span>
-                  <span class="entry-tag">18 項生活活動</span>
-                  <span class="entry-tag">方法・評估・案例</span>
+              <div class="map-card" style="border-top:4px solid var(--orange);">
+                <div>
+                  <div class="map-card-head">
+                    <span class="map-step-badge warm">步驟 ②｜查生活問題與評估</span>
+                    <span class="map-step-q">為什麼生活會卡住？</span>
+                  </div>
+                  <h3>生活問題原因推理與評估工具</h3>
+                  <p>從「做到一半停住」「漏看一側」「反覆問同一件事」等真實表徵反推可能原因，對照評估工具與初評觀察重點。</p>
+                  <div class="entry-tags" style="margin-top:12px;">
+                    <span class="entry-tag">生活問題推理</span>
+                    <span class="entry-tag">常用評估工具</span>
+                    <span class="entry-tag">初評觀察盲點</span>
+                  </div>
+                </div>
+                <div class="map-card-actions">
+                  <button type="button" class="map-btn-main warm" onclick="navigate('#/life?tab=problems')">生活問題原因推理 →</button>
+                  <button type="button" class="map-btn-sub" onclick="navigate('#/clinical?tab=assessments')">評估工具索引</button>
+                  <button type="button" class="map-btn-sub" onclick="navigate('#/practice')">初評重點</button>
                 </div>
               </div>
-              <div class="portal-shortcut-row">
-                <span class="entry-cta">進入臨床應用 →</span>
-                <button class="portal-text-link" onclick="event.stopPropagation(); navigate('#/life?tab=problems', 'practice')">從生活問題開始</button>
+
+              <div class="map-card" style="border-top:4px solid var(--blue);">
+                <div>
+                  <div class="map-card-head">
+                    <span class="map-step-badge">步驟 ③｜定五階段與生活活動</span>
+                    <span class="map-step-q">現在卡在哪一階？</span>
+                  </div>
+                  <h3>功能性認知五階段與 18 項生活活動</h3>
+                  <p>透過雙面向分級定位個案目前的表現階段，再直接查閱備餐、服藥、穿衣、洗澡與外出等 18 項活動的分級練習目標。</p>
+                  <div class="entry-tags" style="margin-top:12px;">
+                    <span class="entry-tag">L0–L5 表現分級</span>
+                    <span class="entry-tag">18 項日常活動</span>
+                    <span class="entry-tag">分級介入原則</span>
+                  </div>
+                </div>
+                <div class="map-card-actions">
+                  <button type="button" class="map-btn-main" onclick="navigate('#/stages')">功能性認知五階段 →</button>
+                  <button type="button" class="map-btn-sub" onclick="navigate('#/life?tab=activities')">18 項生活活動</button>
+                </div>
+              </div>
+
+              <div class="map-card" style="border-top:4px solid var(--blue-deep);">
+                <div>
+                  <div class="map-card-head">
+                    <span class="map-step-badge">步驟 ④｜找復健做法與看案例</span>
+                    <span class="map-step-q">有哪些具體方法可試？</span>
+                  </div>
+                  <h3>復健方法庫、真實文獻案例與總目錄</h3>
+                  <p>查閱空間忽略（稜鏡適應／燈塔策略）、目標管理（GMT）、時間壓力管理（TPM）、失用與疲勞策略，並對照 5 篇期刊案例。</p>
+                  <div class="entry-tags" style="margin-top:12px;">
+                    <span class="entry-tag">實作復健方法庫</span>
+                    <span class="entry-tag">5 篇期刊真實案例</span>
+                    <span class="entry-tag">完整知識總目錄</span>
+                  </div>
+                </div>
+                <div class="map-card-actions">
+                  <button type="button" class="map-btn-main" onclick="navigate('#/clinical?tab=rehab')">復健方法與活動庫 →</button>
+                  <button type="button" class="map-btn-sub" onclick="navigate('#/clinical?tab=cases')">文獻案例</button>
+                  <button type="button" class="map-btn-sub" onclick="navigate('#/clinical?tab=library')">完整目錄</button>
+                </div>
               </div>
             </div>
-          </section>
+          </div>
 
           <div class="home-subtle-bar">
             ${last ? `<button class="subtle-link" onclick="navigate('${esc(last.hash)}')">繼續上次閱讀：${esc(last.label)} →</button>` : ""}
             <button class="subtle-link" onclick="openNotesDrawer()">重點複習筆記（${bookmarks.length}）</button>
-            <button class="subtle-link" onclick="navigate('#/clinical?tab=library')">完整知識目錄</button>
             <button class="subtle-link" onclick="jumpToFooterResources()">延伸資源</button>
           </div>
         </div>
@@ -3084,6 +3234,9 @@
         if (NODES[nid]) recordLastVisited(`#/topic/${nid}`, NODES[nid].title);
       } else if (path === "/resources") { app.innerHTML = renderHome(); setTimeout(jumpToFooterResources, 80); }
       else app.innerHTML = renderHome();
+      const activeStep = getStepForRoute(path, params);
+      if (activeStep !== "home") app.insertAdjacentHTML("afterbegin", renderStepSubbarHtml(activeStep, path, params));
+      setActiveNav(activeStep);
 
       updateReadingHighlights();
 
